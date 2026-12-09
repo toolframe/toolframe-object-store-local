@@ -18,7 +18,7 @@ Business plugins can use the same client with a local or S3-compatible provider.
 In a running [Toolframe application](https://github.com/toolframe/toolframe-core#readme):
 
 ```sh
-toolframe --home APP plugin add pypi:toolframe-object-store-local==0.2.1 --enable
+toolframe --home APP plugin add 'pypi:toolframe-object-store-local>=0.2.1,<0.3' --enable
 ```
 
 Use Python 3.14+, Core 0.7+ and SDK 0.4+. Plugins declare a dependency on
