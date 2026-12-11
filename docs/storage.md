@@ -26,9 +26,10 @@ a backup. Back up this directory along with the application configuration.
 
 - The upload limit defaults to 64 MiB. Set `max_object_bytes` in
   `[plugins.object-store-local.config]` to an integer from 1 to 67,108,864 bytes.
-  With a Core version that supports `x-toolframe-env` and a provider package that
-  marks this field, `TOOLFRAME_PLUGIN__OBJECT_STORE_LOCAL__MAX_OBJECT_BYTES` in
-  Core's environment takes precedence over TOML. Use `1048576` for 1 MiB.
+  With Core 0.9.0 or later and this provider at 0.2.2 or later, set
+  `TOOLFRAME_PLUGIN__OBJECT_STORE_LOCAL__MAX_OBJECT_BYTES` in Core's launch
+  environment to override the TOML value. Use `1048576` for 1 MiB. Restart Core
+  after changing the variable.
 - Transfers use the SDK's 256 KiB chunk protocol with size and SHA-256 validation.
 - Temporary uploads expire after ten minutes and do not survive worker restart.
 - Completed objects survive reload, disable and uninstall. Delete is explicit.
