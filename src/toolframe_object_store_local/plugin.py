@@ -150,6 +150,7 @@ plugin = PluginDefinition(
                 "type": "integer",
                 "minimum": 1,
                 "maximum": MAX_OBJECT_BYTES,
+                "x-toolframe-env": True,
             }
         },
     },

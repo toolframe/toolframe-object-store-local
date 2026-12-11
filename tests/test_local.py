@@ -6,27 +6,28 @@ import pytest
 from toolframe_sdk import PluginError, RuntimeContext, call_context
 from toolframe_sdk.object_store import OBJECT_STORE_SERVICE
 
-from toolframe_object_store_local.plugin import LocalObjectStore
+from toolframe_object_store_local.plugin import LocalObjectStore, plugin
 
 
 @pytest.fixture
-async def store(tmp_path):
+async def store(tmp_path, request):
     context = RuntimeContext(
         None,
         plugin_id="object-store-local",
         generation="s1",
+        config=getattr(request, "param", {}),
         state_directory=str(tmp_path),
     )
     provider = LocalObjectStore(context)
     await provider.activate()
 
-    async def request(method, params, **kwargs):
+    async def call_provider(method, params, **kwargs):
         return await provider.invoke(
             OBJECT_STORE_SERVICE, params["method"], params["params"]
         )
 
     client = RuntimeContext(
-        SimpleNamespace(request=request), plugin_id="gallery", generation="g1"
+        SimpleNamespace(request=call_provider), plugin_id="gallery", generation="g1"
     ).object_store()
     token = call_context.set(
         {
@@ -42,6 +43,18 @@ async def store(tmp_path):
     finally:
         call_context.reset(token)
         await provider.dispose()
+
+
+@pytest.mark.parametrize("store", [{"max_object_bytes": 3}], indirect=True)
+async def test_public_upload_limit(store):
+    field = plugin.config_schema["properties"]["max_object_bytes"]
+    assert field["x-toolframe-env"] is True
+    _, client = store
+    await client.put("image", b"abc")
+    with pytest.raises(PluginError) as error:
+        await client.put("image", b"abcd")
+    assert error.value.code == "object_too_large"
+    assert await client.get("image") == b"abc"
 
 
 async def test_atomic_persistence_pagination_delete_and_isolation(store):
