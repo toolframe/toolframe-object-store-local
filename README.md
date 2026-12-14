@@ -13,6 +13,8 @@
 Store private binary files on local disk through Toolframe’s scoped object client.
 Business plugins can use the same client with a local or S3-compatible provider.
 
+[Toolframe Docs](https://toolframe.github.io/toolframe-docs/) · [Store files locally](https://toolframe.github.io/toolframe-docs/plugins/object-store-local/)
+
 ## Quick start
 
 In a running [Toolframe application](https://github.com/toolframe/toolframe-core#readme):
